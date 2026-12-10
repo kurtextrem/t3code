@@ -326,6 +326,7 @@ describe("pull request detail decoding", () => {
           startedAt: null,
           completedAt: null,
           detailsUrl: null,
+          permalink: "https://github.com/acme/web/runs/123",
           checkSuite: { workflowRun: null },
           ...fields,
         };
@@ -456,6 +457,27 @@ describe("pull request detail decoding", () => {
     ]);
     expect(detail.checks[0]).not.toHaveProperty("required");
     expect(detail.checks[1]).not.toHaveProperty("handle");
+  });
+
+  it.each([
+    ["https://github.com/acme/web/", "https://github.com/acme/web/runs/123"],
+    [null, "https://github.com/acme/web/runs/123"],
+    [
+      "https://github.com/acme/web/actions/runs/12/job/123",
+      "https://github.com/acme/web/actions/runs/12/job/123",
+    ],
+    ["https://ci.example.com/build/123", "https://ci.example.com/build/123"],
+  ])("opens the right check details when GitHub gives %s", (detailsUrl, expected) => {
+    const detail = detailOf([
+      check({
+        name: "Review",
+        conclusion: "FAILURE",
+        detailsUrl,
+        permalink: "https://github.com/acme/web/runs/123",
+      }),
+    ]);
+
+    expect(detail.checks[0]?.url).toBe(expected);
   });
 
   const detailJson = JSON.stringify({
